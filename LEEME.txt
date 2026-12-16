@@ -1,0 +1,11 @@
+CRO-Train — cómo subirla
+
+1. Subí esta carpeta entera (sin cambiar nombres) a cualquier hosting de páginas estáticas:
+   la web de la banda, Netlify, GitHub Pages, Cloudflare Pages, etc. Tiene que ser https.
+2. Abrí la dirección en el teléfono:
+   - iPhone (Safari): Compartir > Agregar a inicio.
+   - Android (Chrome): menú > Instalar app / Agregar a la pantalla principal.
+3. Se abre a pantalla completa, con el ícono de CRO-Train y sin barras de Claude.
+   Después de la primera vez funciona también sin internet.
+
+Archivos: index.html (la app), guitar/ (sonidos de guitarra), íconos, manifest.json y sw.js (para instalarla).
