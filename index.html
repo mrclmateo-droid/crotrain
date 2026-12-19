@@ -278,7 +278,7 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}de
 <section class="xe"><div class="wrap"><div class="sug" id="strum"></div></div></section>
 <section class="chartx xe"><div class="wrap">
  <h2>Más</h2>
- <div class="erow"><button id="pundo" disabled>Deshacer</button><button id="pall">Todo con 7ª</button><button id="pcopy">Copiar cifrado</button><label class="up">Importar MusicXML<input type="file" id="mxin" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml"></label></div>
+ <div class="erow"><button id="pundo" disabled>Deshacer</button><button id="pall">Todo con 7ª</button><button id="pcopy">Copiar cifrado</button><label class="up">Importar MusicXML<input type="file" id="mxin"></label></div>
  <p class="notes" id="mxmsg" style="margin-top:8px">El MusicXML puede venir de Moises, MuseScore, Guitar Pro o similares: se leen los acordes, el tempo y el compás.</p>
  <details class="adv"><summary>Cifrado en texto (para pegar o escribir rápido)</summary>
  <p class="notes"><b>|</b> separa compases, <b>.</b> suma un pulso al acorde anterior (<b>C . . G</b> = tres de C y uno de G), <b>%</b> repite el compás anterior y <b>[Estrofa]</b> marca una sección. También sirve en español: Do Lam Fa Sol.</p>
@@ -286,7 +286,7 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}de
  <div class="erow"><button class="go" id="papply">Aplicar cifrado</button></div></details>
  <p class="lbl3">Notas de la canción</p>
  <textarea id="snotes" class="snotes" placeholder="Letra, arreglos, quién canta, en qué tono la hacemos…" aria-label="Notas"></textarea>
- <div class="erow"><button id="sexp">Exportar esta canción</button><button id="sexpall">Exportar todas</button><label class="up">Importar canciones<input type="file" id="simp" accept=".json,application/json"></label></div>
+ <div class="erow"><button id="sexp">Exportar esta canción</button><button id="sexpall">Exportar todas</button><label class="up">Importar canciones o MusicXML<input type="file" id="simp"></label></div>
  <p class="notes" id="libmsg"></p>
  <p class="lbl3">Ejemplos (se agregan como canción nueva)</p>
  <div class="pre" id="pre"></div>
@@ -930,12 +930,19 @@ function importMX(xml){const doc=new DOMParser().parseFromString(xml,'applicatio
  if(!any)throw Error('no encontré acordes (el archivo no tiene cifrado)');
  const fx=doc.querySelector('key > fifths'),md=g('key > mode');let keyHint=null;if(fx){const pc=((+fx.textContent*7)%12+12)%12;keyHint=md==='minor'?{t:(pc+9)%12,mode:'m'}:{t:pc,mode:'M'}}
  return{title,bpm:Math.max(30,Math.min(260,bpm||90)),ts,bars,lead,tsNote,keyHint}}
+async function unzipFirstXML(ab){const u8=new Uint8Array(ab),dv=new DataView(ab);let eo=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break}if(eo<0)throw Error('archivo comprimido dañado');
+ const n=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);const ents=[];
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true),name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));ents.push({name,meth,csz,off});p+=46+nl+xl+cl}
+ const read=async e=>{const o=e.off,ln=dv.getUint16(o+26,true),lx=dv.getUint16(o+28,true),data=u8.subarray(o+30+ln+lx,o+30+ln+lx+e.csz);if(e.meth===0)return new TextDecoder().decode(data);if(e.meth!==8)throw Error('formato de compresión no soportado');if(typeof DecompressionStream==='undefined')throw Error('este navegador no descomprime .mxl; exportalo como .musicxml');const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(st).text()};
+ let target=null;const cont=ents.find(e=>/container\.xml$/i.test(e.name));if(cont){const m=(await read(cont)).match(/full-path="([^"]+)"/);if(m)target=ents.find(e=>e.name===m[1])}
+ if(!target)target=ents.find(e=>/\.(musicxml|xml)$/i.test(e.name)&&!/^META-INF/i.test(e.name));if(!target)throw Error('no encontré la partitura adentro');return read(target)}
+async function fileText(f){const ab=await f.arrayBuffer(),u8=new Uint8Array(ab);if(u8[0]===0x50&&u8[1]===0x4b)return{zip:true,text:await unzipFirstXML(ab)};return{zip:false,text:new TextDecoder().decode(u8)}}
+function importMXText(text,msg){const r=importMX(text);newSong({title:r.title,ts:r.ts,bpm:r.bpm,keyHint:r.keyHint,txt:'',to:Math.min(4,r.bars.length)});
+ B=r.bars;P.bad=[];P.sel=0;Pb.pos=-1;commit();
+ msg.textContent=`Importado "${r.title}": ${r.bars.length} compases, ${r.bpm} BPM, ${r.ts}.${r.lead?` Salteé ${r.lead} compases sin acordes al principio.`:''}${r.tsNote}`;window.scrollTo({top:0,behavior:'smooth'})}
 $('mxin').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const msg=$('mxmsg');
- try{const r=importMX(await f.text());newSong({title:r.title,ts:r.ts,bpm:r.bpm,keyHint:r.keyHint,txt:'',to:Math.min(4,r.bars.length)});
-  B=r.bars;P.bad=[];P.sel=0;Pb.pos=-1;commit();
-  msg.textContent=`Importado: ${r.bars.length} compases, ${r.bpm} BPM, ${r.ts}.${r.lead?` Salteé ${r.lead} compases sin acordes al principio.`:''}${r.tsNote}`;
-  window.scrollTo({top:0,behavior:'smooth'})}
- catch(err){msg.textContent='No pude leer ese archivo: '+err.message+'. Si es .mxl (comprimido), exportalo como .musicxml sin comprimir.'}
+ try{const{text}=await fileText(f);if(!/^\s*</.test(text))throw Error('no parece un MusicXML');importMXText(text,msg)}
+ catch(err){msg.textContent='No pude leer ese archivo: '+err.message+'.'}
  e.target.value=''};
 $('pre').innerHTML=PRE.map(([n],k)=>`<button data-k="${k}">${n}</button>`).join('');
 $('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[n,txt,ts,bpm]=PRE[+b.dataset.k];newSong({title:n,txt,ts,bpm})};
@@ -957,7 +964,7 @@ async function exportSongs(list,name){const txt=JSON.stringify({app:'CRO-Train',
  $('libmsg').textContent=`Listo: ${list.length===1?'la canción':list.length+' canciones'} en el archivo ${name}${copied?' (también quedó copiado como texto)':''}. Si no se descargó, usá la app desde crotrain.netlify.app.`}
 $('sexp').onclick=()=>exportSongs([S.song],fname(S.song.title)+'.crotrain.json');
 $('sexpall').onclick=()=>exportSongs(Object.values(S.songs),'canciones.crotrain.json');
-$('simp').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const list=Array.isArray(d)?d:Array.isArray(d.songs)?d.songs:[d];let first=null,n=0;
+$('simp').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const ft=await fileText(f);if(/^\s*</.test(ft.text)){importMXText(ft.text,$('libmsg'));e.target.value='';return}const d=JSON.parse(ft.text);const list=Array.isArray(d)?d:Array.isArray(d.songs)?d.songs:[d];let first=null,n=0;
   list.forEach(s=>{if(!s||typeof s.txt!=='string')return;const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.songs[id]=Object.assign({},SONG0,s,{upd:Date.now()});first=first||id;n++});
   if(!n)throw Error('no encontré canciones');switchSong(first);$('libmsg').textContent=`Importé ${n} ${n===1?'canción':'canciones'}.`}
  catch(err){$('libmsg').textContent='No pude importar ese archivo: '+err.message}e.target.value=''};
