@@ -229,7 +229,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <h2>Cifrado</h2>
  <p class="notes">Escribí la canción entera: <b>|</b> separa compases, <b>.</b> suma un pulso al acorde anterior (<b>C . . G</b> = tres de C y uno de G), <b>%</b> repite el compás anterior. También sirve en español: Do Lam Fa Sol.</p>
  <textarea id="ptxt" spellcheck="false" autocapitalize="off" aria-label="Cifrado"></textarea>
- <div class="erow"><button class="go" id="papply">Aplicar cifrado</button><button id="pall">Todo con 7ª</button><button id="pundo" disabled>Deshacer</button><button id="pcopy">Copiar</button></div>
+ <div class="erow"><button class="go" id="papply">Aplicar cifrado</button><button id="pall">Todo con 7ª</button><button id="pundo" disabled>Deshacer</button><button id="pcopy">Copiar</button><label class="up">Importar MusicXML<input type="file" id="mxin" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml"></label></div>
+ <p class="notes" id="mxmsg" style="margin-top:8px">El MusicXML puede venir de Moises, MuseScore, Guitar Pro o similares: se leen los acordes, el tempo y el compás.</p>
  <p class="lbl3">Ejemplos</p>
  <div class="pre" id="pre"></div>
 </div></section>
@@ -438,10 +439,11 @@ function flatten(){P.L=[];P.ev=[];P.ix=[];B.forEach((bar,b)=>{P.ix[b]=[];bar.for
 const evAt=i=>{const[b,k]=P.ev[i];return B[b][k]};
 function degOf(c,t,mode){const rel=(c.r-t+12)%12,f=fam(c),e2=(mode==='M'?MAJ:MIN).filter(e=>e[0]===rel);if(!e2.length)return null;const fit=e2.find(e=>e[2]===f||(e[2]==='M'&&f==='D'));return fit?{rom:fit[1],fn:fit[3],fit:true}:{rom:e2[0][1],fn:e2[0][3],fit:false}}
 function analyze(){const L=P.L;let best={s:-1e9,t:0,mode:'M'};
- for(let t=0;t<12;t++)for(const mode of['M','m']){let s=0;const sc=mode==='M'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10,11];
-  L.forEach((c,i)=>{const d=degOf(c,t,mode);s+=d?(d.fit?1.5:1):-1;if(d&&Q[c.q].every(x=>sc.includes((c.r+x-t+120)%12)))s+=.5;const nx=L[i+1];if(d&&d.fit&&d.rom==='V'&&nx){const nd=degOf(nx,t,mode);if(nd&&nd.fit&&fam(nx)!=='D'&&/^(I|i)$/.test(nd.rom))s+=2.5}});
+ for(let t=0;t<12;t++)for(const mode of['M','m']){let s=0,vi=0;const sc=mode==='M'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10,11];
+  L.forEach((c,i)=>{const d=degOf(c,t,mode);s+=d?(d.fit?1.5:1):-1;if(d&&Q[c.q].every(x=>sc.includes((c.r+x-t+120)%12)))s+=.5;const nx=L[i+1];if(d&&d.fit&&d.rom==='V'&&nx){const nd=degOf(nx,t,mode);if(nd&&nd.fit&&fam(nx)!=='D'&&/^(I|i)$/.test(nd.rom)&&vi<2){s+=2.5;vi++}}});
   if(L.length){const f=degOf(L[0],t,mode),l=degOf(L[L.length-1],t,mode);if(f&&f.fit&&/^(I|i)$/.test(f.rom))s+=2.5;if(l&&l.fit&&/^(I|i)$/.test(l.rom))s+=1}
   if(s>best.s)best={s,t,mode}}
+ {const H=S.song.keyHint;if(H&&L.length)best={s:best.s,t:H.t,mode:H.mode}}
  P.key=best;const {t,mode}=best;
  const kf=mode==='M'?[5,10,3,8,1].includes(t):[2,7,0,5,10,3].includes(t);
  P.flat=L.some(c=>c.f===true)||(!L.some(c=>c.f===false)&&kf);
@@ -599,12 +601,60 @@ $('snext').onclick=()=>step(1);$('sprev').onclick=()=>step(-1);
 const trans=n=>{if(!B.length)return;pushHist();B.forEach(bar=>bar.forEach(e=>{e.c={...e.c,r:(e.c.r+n+12)%12,b:e.c.b==null?null:(e.c.b+n+12)%12,f:undefined}}));S.song.tr=(S.song.tr||0)+n;commit()};
 $('tup').onclick=()=>trans(1);$('tdn').onclick=()=>trans(-1);
 $('stitle').value=S.song.title;$('stitle').oninput=e=>{S.song.title=e.target.value;save()};
-$('papply').onclick=()=>{pushHist();if(!loadTxt($('ptxt').value))hist.pop();$('pundo').disabled=!hist.length};
+$('papply').onclick=()=>{pushHist();S.song.keyHint=null;if(!loadTxt($('ptxt').value))hist.pop();$('pundo').disabled=!hist.length};
 $('pall').onclick=()=>{if(!P.L.length)return;pushHist();const m={m:'m7',dim:'m7b5',sus4:'7sus4',aug:'7#5'};P.L.forEach((c,i)=>{const e=evAt(i);e.c=c.q==='M'?{...c,q:isDom(i)?'7':'maj7'}:m[c.q]?{...c,q:m[c.q]}:c});commit()};
 $('pundo').onclick=()=>{if(!hist.length)return;const h=JSON.parse(hist.pop());B=h.B;S.song.tr=h.tr;Pb.pos=-1;commit()};
 $('pcopy').onclick=async ev=>{const txt=`${S.song.title} · ${S.song.bpm} BPM · ${S.song.ts}\n${serChart()}`;try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copiado'}catch(e){$('ptxt').select();ev.target.textContent='Seleccionado: copialo'}setTimeout(()=>ev.target.textContent='Copiar',1800)};
+
+// ===== importar MusicXML =====
+const MXK={major:'M',minor:'m',augmented:'aug',diminished:'dim',dominant:'7','major-seventh':'maj7','minor-seventh':'m7','diminished-seventh':'dim7','augmented-seventh':'7#5','half-diminished':'m7b5','major-minor':'mmaj7','major-sixth':'6','minor-sixth':'m6','dominant-ninth':'9','major-ninth':'maj9','minor-ninth':'m9','dominant-11th':'11','major-11th':'maj9','minor-11th':'m11','dominant-13th':'13','major-13th':'maj13','minor-13th':'m13','suspended-second':'sus2','suspended-fourth':'sus4',power:'5'};
+const STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function mxChord(h){const tx=(sel,el=h)=>{const n=el.querySelector(sel);return n?n.textContent.trim():''};
+ const rs=tx('root > root-step');if(!rs)return null;const ra=+tx('root > root-alter')||0;
+ const kEl=h.querySelector('kind');const kind=kEl?kEl.textContent.trim():'major';if(kind==='none')return null;
+ let q=null;const text=kEl&&kEl.getAttribute('text');if(text){const t=text.replace(/[()]/g,'');q=AL[t]??(Q[t]?t:null)}
+ if(!q){q=MXK[kind]||'M';
+  h.querySelectorAll('degree').forEach(d=>{const v=+tx('degree-value',d),al=+tx('degree-alter',d)||0,ty=tx('degree-type',d);
+   if(ty==='add'){if(v===9&&q==='M')q='add9';else if(v===9&&q==='m')q='madd9';else if(v===9&&q==='6')q='6/9';else if(v===11&&q==='M')q='add11'}
+   else if(ty==='alter'&&(q==='7'||q==='9')){if(v===9)q=al<0?'7b9':'7#9';else if(v===11&&al>0)q='7#11';else if(v===13&&al<0)q='7b13';else if(v===5)q=al>0?'7#5':'7b5'}})}
+ const bs=tx('bass > bass-step');const b=bs?((STEP[bs]+(+tx('bass > bass-alter')||0))%12+12)%12:null;
+ return{r:((STEP[rs]+ra)%12+12)%12,q,b,f:ra<0?true:ra>0?false:undefined}}
+function importMX(xml){const doc=new DOMParser().parseFromString(xml,'application/xml');
+ if(doc.querySelector('parsererror'))throw Error('el archivo no es un XML válido');
+ const part=doc.querySelector('score-partwise > part');if(!part)throw Error('no es un MusicXML por compases (score-partwise)');
+ const g=(sel)=>{const n=doc.querySelector(sel);return n?n.textContent.trim():''};
+ const title=g('work > work-title')||g('movement-title')||'Canción importada';
+ const tEl=doc.querySelector('sound[tempo]');const bpm=tEl?Math.round(+tEl.getAttribute('tempo')):(+g('metronome > per-minute')||90);
+ const beats=+g('time > beats')||4,bt=+g('time > beat-type')||4;let ts=`${beats}/${bt}`,tsNote='';
+ if(!['4/4','3/4','6/8'].includes(ts)){tsNote=` El compás ${ts} no está soportado: lo pasé a 4/4.`;ts='4/4'}
+ const n=+ts.split('/')[0],bdenom=+ts.split('/')[1];
+ let div=24;const bars=[];let last=null,lead=0,any=0;
+ part.querySelectorAll(':scope > measure').forEach(m=>{let pos=0;const ev=[];
+  for(const el of m.children){const t=el.tagName;
+   if(t==='attributes'){const d=el.querySelector('divisions');if(d)div=+d.textContent||div}
+   else if(t==='harmony'){const c=mxChord(el);if(c){const off=el.querySelector('offset');ev.push({p:pos+(off?+off.textContent:0),c})}}
+   else if(t==='note'){if(!el.querySelector('chord')){const d=el.querySelector('duration');pos+=d?+d.textContent:0}}
+   else if(t==='backup'){const d=el.querySelector('duration');pos-=d?+d.textContent:0}
+   else if(t==='forward'){const d=el.querySelector('duration');pos+=d?+d.textContent:0}}
+  const pulse=div*4/bdenom,byBeat={};ev.forEach(e=>{const b=Math.round(e.p/pulse);if(b>=0&&b<n)byBeat[b]=e.c});
+  const ks=Object.keys(byBeat).map(Number).sort((a,b)=>a-b);
+  if(!ks.length){if(!last){lead++;return}bars.push([{c:{...last},beats:n}]);return}
+  any++;const L=[];if(ks[0]>0){if(last)L.push({c:{...last},beats:ks[0]});else ks[0]=0}
+  ks.forEach((k,i)=>{const c=byBeat[k],nx=i+1<ks.length?ks[i+1]:n;L.push({c,beats:nx-k});last=c});
+  if(L.length&&ks[0]===0&&!L[0].beats)L.shift();
+  bars.push(normBar(L,n))});
+ if(!any)throw Error('no encontré acordes (el archivo no tiene cifrado)');
+ const fx=doc.querySelector('key > fifths'),md=g('key > mode');let keyHint=null;if(fx){const pc=((+fx.textContent*7)%12+12)%12;keyHint=md==='minor'?{t:(pc+9)%12,mode:'m'}:{t:pc,mode:'M'}}
+ return{title,bpm:Math.max(30,Math.min(260,bpm||90)),ts,bars,lead,tsNote,keyHint}}
+$('mxin').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const msg=$('mxmsg');
+ try{const r=importMX(await f.text());stopAll();pushHist();S.song.ts=r.ts;S.song.bpm=r.bpm;S.song.tr=0;S.song.title=r.title;S.song.keyHint=r.keyHint;S.song.from=1;S.song.to=Math.min(4,r.bars.length);$('stitle').value=r.title;
+  B=r.bars;P.bad=[];P.sel=0;Pb.pos=-1;commit();
+  msg.textContent=`Importado: ${r.bars.length} compases, ${r.bpm} BPM, ${r.ts}.${r.lead?` Salteé ${r.lead} compases sin acordes al principio.`:''}${r.tsNote}`;
+  window.scrollTo({top:0,behavior:'smooth'})}
+ catch(err){msg.textContent='No pude leer ese archivo: '+err.message+'. Si es .mxl (comprimido), exportalo como .musicxml sin comprimir.'}
+ e.target.value=''};
 $('pre').innerHTML=PRE.map(([n],k)=>`<button data-k="${k}">${n}</button>`).join('');
-$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[n,txt,ts,bpm]=PRE[+b.dataset.k];stopAll();pushHist();S.song.ts=ts;S.song.bpm=bpm;S.song.tr=0;S.song.title=n;$('stitle').value=n;loadTxt(txt)};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[n,txt,ts,bpm]=PRE[+b.dataset.k];stopAll();pushHist();S.song.keyHint=null;S.song.ts=ts;S.song.bpm=bpm;S.song.tr=0;S.song.title=n;$('stitle').value=n;loadTxt(txt)};
 loadTxt(S.song.txt);
 
 const route=()=>{const s=location.hash==='#cancion'||location.hash==='#progresion';$('v-ent').hidden=s;$('v-song').hidden=!s;$('t-ent').toggleAttribute('aria-current',!s);$('t-song').toggleAttribute('aria-current',s);$(s?'t-song':'t-ent').setAttribute('aria-current','page');if(s){if($('hf').classList.contains('on'))stopHF()}else stopAll()};
