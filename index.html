@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs a{color:var(--mut);text-decoration:none;font-weight:800;font-size:17px;padding:12px 14px 10px;border-bottom:4px solid transparent;margin-bottom:-2px;min-height:44px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
 </style>
-<header class="brand"><div class="wrap"><svg class="mark" viewBox="0 0 446 186" role="img" aria-label="CRO-Train"><title>CRO-Train</title><text x="0" y="182" textLength="184" lengthAdjust="spacingAndGlyphs">CRO</text><text x="178" y="182" textLength="268" lengthAdjust="spacingAndGlyphs">TRAIN</text><path class="crack" d="M181 0L183 14L179 27L184 41L180 55L183 69L178 83L182 97L179 111L184 125L180 139L183 153L179 167L182 186"/></svg><p>Entrenamiento de oído y armonía</p><div class="snd"><label class="sl">Sonido del entrenador<select id="sndT"></select></label><label class="sl">Sonido de la canción<select id="sndS"></select></label><label class="up">Agregar .sf2<input type="file" id="sf2in" accept=".sf2"></label><button class="up" id="sfman" type="button">Mis sonidos</button><small id="sndst"></small></div><div id="sflist" hidden></div></div></header>
+<header class="brand xe"><div class="wrap"><svg class="mark" viewBox="0 0 446 186" role="img" aria-label="CRO-Train"><title>CRO-Train</title><text x="0" y="182" textLength="184" lengthAdjust="spacingAndGlyphs">CRO</text><text x="178" y="182" textLength="268" lengthAdjust="spacingAndGlyphs">TRAIN</text><path class="crack" d="M181 0L183 14L179 27L184 41L180 55L183 69L178 83L182 97L179 111L184 125L180 139L183 153L179 167L182 186"/></svg><p>Entrenamiento de oído y armonía</p><div class="snd"><label class="sl">Sonido del entrenador<select id="sndT"></select></label><label class="sl">Sonido de la canción<select id="sndS"></select></label><label class="up">Agregar .sf2<input type="file" id="sf2in" accept=".sf2"></label><button class="up" id="sfman" type="button">Mis sonidos</button><small id="sndst"></small></div><div id="sflist" hidden></div></div></header>
 <nav class="tabs"><div class="wrap"><a href="#entrenar" id="t-ent">Entrenar</a><a href="#cancion" id="t-song">Canción</a></div></nav>
 
 <div id="v-ent">
@@ -149,16 +149,33 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .bpm input{width:84px;background:transparent;border:2px solid var(--line);border-radius:10px;color:var(--bink);font-family:Anton,Impact,sans-serif;font-size:28px;text-align:center;min-height:44px}
 .bpm small{color:var(--bmut);font-size:13px}
 .trs{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--bmut)}
-.chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:16px 0 14px}@media(min-width:560px){.chart{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cb{background:var(--tile);border-radius:10px;padding:16px 3px 6px;position:relative;border:2px solid transparent}
-.cb.now{border-color:var(--bink)}.cb.rng{box-shadow:inset 0 -4px 0 var(--accb)}
-.bn{position:absolute;top:1px;left:6px;font-size:11px;color:var(--bmut)}
-.evs{display:flex;gap:3px}
-.ev{flex-basis:0;background:transparent;color:var(--bink);font-weight:800;font-size:16px;line-height:1.1;padding:2px;overflow-wrap:break-word;word-break:normal}
-.ev.sm{font-size:14px}
-.ev.sel{background:var(--bink);color:var(--band)}.ev.play{background:var(--accb);color:#fff}
-.dots{display:flex;gap:4px;justify-content:center;margin-top:5px}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accb)}
+.chart{margin:14px 0 6px}
+.crow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:6px}
+.cb{position:relative;border-left:2px solid var(--ink);padding:15px 2px 4px 5px;min-height:62px}
+.crow .cb:last-child{border-right:2px solid var(--ink)}.cb.last{border-right:6px double var(--ink)!important}
+.cb.first{padding-left:24px}.tsig{position:absolute;left:5px;top:18px;font:16px/.95 Anton,Impact,sans-serif;text-align:center}
+.cb.now{background:color-mix(in srgb,var(--acc) 10%,transparent)}.cb.rng{box-shadow:inset 0 -4px 0 var(--accb)}
+.bn{position:absolute;top:0;right:4px;font-size:10px;color:var(--bmut)}
+.evs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.ev{background:transparent;color:var(--ink);text-align:left;padding:2px 1px;min-height:44px;border-radius:6px;white-space:nowrap;overflow:visible;font-family:Barlow,sans-serif;font-weight:600;line-height:1}
+.ev .cr{font-size:25px}.ev .ca{font-size:15px;vertical-align:top}.ev .cq{font-size:12px;font-weight:700;vertical-align:super}.ev .cbs{font-size:14px}
+.ev .sh{display:block;font-size:10px;opacity:.6;margin-top:2px}
+.ev.sel{background:var(--card)}.ev.play{background:var(--accb);color:#fff}
+.cur{position:absolute;top:13px;bottom:2px;width:calc((100% - 7px)/var(--n));background:color-mix(in srgb,var(--acc) 20%,transparent);border-bottom:4px solid var(--acc);pointer-events:none;border-radius:4px}
+.bts{position:absolute;left:5px;right:2px;bottom:1px;display:grid;grid-template-columns:repeat(var(--n),1fr);pointer-events:none}.bts i{height:3px;margin:0 3px;background:var(--line);border-radius:2px}
+.cb.first .bts,.cb.first .cur{margin-left:19px}
+@media(max-width:420px){.ev .cr{font-size:21px}.cb{padding-left:4px}.cb.first{padding-left:22px}}
+.edbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.edbar .go{background:var(--accb);color:#fff;font-weight:800;font-size:17px;padding:0 18px;min-height:50px}
+.edbar .notes{flex:1 1 200px;margin:0}
+.kbd{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:3px solid var(--ink);padding:6px 0 calc(8px + env(safe-area-inset-bottom));max-height:55vh;overflow-y:auto;box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+.krow{display:grid;gap:5px;margin:5px 0;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.krow button{min-width:0;min-height:42px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:15px;padding:0 6px;border-radius:9px}
+.krow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.krow.kinfo{grid-template-columns:44px 44px minmax(0,1fr) 44px 44px auto}.kinfo span{font-size:14px;font-weight:700;align-self:center;text-align:center}.krow.kpal{grid-template-columns:repeat(8,minmax(0,1fr))}.krow.kroots{grid-template-columns:repeat(9,minmax(0,1fr))}.krow.kq{grid-template-columns:repeat(6,minmax(0,1fr))}.krow.kact{grid-template-columns:repeat(3,minmax(0,1fr))}.kpal button{font-size:13px}.kinfo .kdone{background:var(--accb);color:#fff;border-color:var(--accb)}
+.kpal button small{display:block;font-size:10px;font-weight:600;color:var(--mut)}.kpal button[aria-pressed=true] small{color:var(--bg)}
+.kroots button{font-size:19px}.kq button{font-size:14px}
+body.editing{padding-bottom:380px}body.editing .xe{display:none!important}
+details.adv{margin:4px 0 14px}details.adv summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .pl{display:grid;gap:10px}
 .pbig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pbig button{background:var(--tile);color:var(--bink);font-size:18px;font-weight:800;min-height:58px}
@@ -173,17 +190,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cnt{font-family:Anton,Impact,sans-serif;font-size:40px;line-height:1;min-height:40px;color:var(--bink)}.cnt:empty{display:none}
 </style>
 <section class="pstage dark"><div class="wrap">
- <div class="lib"><select id="slist" aria-label="Mis canciones"></select><button id="snewS">Nueva</button><button id="sdupS">Duplicar</button><button id="sdelS">Borrar</button></div>
+ <div class="lib xe"><select id="slist" aria-label="Mis canciones"></select><button id="snewS">Nueva</button><button id="sdupS">Duplicar</button><button id="sdelS">Borrar</button></div>
  <input id="stitle" class="stitle" aria-label="Nombre de la canción" autocomplete="off">
  <input id="sauthor" class="sauth" placeholder="Autor / artista" aria-label="Autor" autocomplete="off">
  <p class="key" id="pkey"></p>
- <div class="ctrl">
+ <div class="ctrl xe">
   <div class="bpm"><button id="bm" aria-label="Bajar BPM">−</button><input id="bpmv" type="number" inputmode="numeric" min="30" max="260" aria-label="BPM"><button id="bp" aria-label="Subir BPM">+</button><small>BPM</small><button id="tap">Marcar pulso</button></div>
   <div class="seg" id="ts" role="group" aria-label="Compás"><button data-v="4/4">4/4</button><button data-v="3/4">3/4</button><button data-v="6/8">6/8</button></div>
   <div class="trs"><button id="tdn">−½ tono</button><span id="trv"></span><button id="tup">+½ tono</button></div>
  </div>
+ <div class="edbar"><button class="go" id="edit">Escribir acordes</button><p class="notes xe" id="edhint">Tocá un compás y elegí los acordes en el teclado de abajo. Cada compás se divide en pulsos.</p></div>
  <div class="chart" id="chart"></div>
- <div class="pl">
+ <div class="pl xe">
   <div class="seg" id="pmode" role="group" aria-label="Modo"><button data-v="c">Continuo</button><button data-v="s">Paso a paso</button></div>
   <div class="cnt" id="cnt" aria-live="polite"></div>
   <div class="pbig" id="pc"><button class="main" id="pplay">Tocar</button></div>
@@ -231,9 +249,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .lib select{flex:1 1 180px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:16px;padding:0 10px}
 .lib button{background:var(--card);border:2px solid var(--line);padding:0 12px;font-size:14px}
 .sauth{width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);font-size:18px;padding:6px 0;margin-top:4px;color:var(--ink)}
-.cb .sec{position:absolute;top:1px;right:6px;font-size:11px;font-weight:800;color:var(--acc)}
-.cb.hs{border-left:4px solid var(--acc)}
-.ev small{display:block;font-size:11px;font-weight:600;opacity:.7}
+.cb .sec{position:absolute;top:-1px;left:5px;background:var(--ink);color:var(--bg);font-size:10px;font-weight:800;padding:1px 5px;border-radius:3px}.cb.first .sec{left:24px}
+.cb.hs{border-left-width:3px}
+
 .pgrid{display:flex;gap:4px}.pgrid button{flex:1 1 0;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;padding:0 2px;overflow-wrap:anywhere}
 .pgrid button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pgrid button.st:not(.on){border-color:var(--acc)}
 .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.pal button{background:var(--card);border:2px solid var(--line);font-weight:800;font-size:15px;padding:2px}
@@ -254,16 +272,18 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}de
 .strg td.bs{border-left:2px solid var(--line)}
 .snotes{width:100%;min-height:90px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:10px 12px;font:16px/1.5 Barlow,system-ui,sans-serif;resize:vertical}
 </style>
-<section class="ed"><div class="wrap" id="ced"></div></section>
-<section class="diag"><div class="wrap"><div class="dg" id="cdiag"></div></div></section>
-<section><div class="wrap"><div class="sug" id="sug"></div></div></section>
-<section><div class="wrap"><div class="sug" id="strum"></div></div></section>
-<section class="chartx"><div class="wrap">
- <h2>Cifrado</h2>
- <p class="notes">Escribí la canción entera: <b>|</b> separa compases, <b>.</b> suma un pulso al acorde anterior (<b>C . . G</b> = tres de C y uno de G), <b>%</b> repite el compás anterior. También sirve en español: Do Lam Fa Sol.</p>
- <textarea id="ptxt" spellcheck="false" autocapitalize="off" aria-label="Cifrado"></textarea>
- <div class="erow"><button class="go" id="papply">Aplicar cifrado</button><button id="pall">Todo con 7ª</button><button id="pundo" disabled>Deshacer</button><button id="pcopy">Copiar</button><label class="up">Importar MusicXML<input type="file" id="mxin" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml"></label></div>
+<section class="ed xe"><div class="wrap" id="ced"></div></section>
+<section class="diag xe"><div class="wrap"><div class="dg" id="cdiag"></div></div></section>
+<section class="xe"><div class="wrap"><div class="sug" id="sug"></div></div></section>
+<section class="xe"><div class="wrap"><div class="sug" id="strum"></div></div></section>
+<section class="chartx xe"><div class="wrap">
+ <h2>Más</h2>
+ <div class="erow"><button id="pundo" disabled>Deshacer</button><button id="pall">Todo con 7ª</button><button id="pcopy">Copiar cifrado</button><label class="up">Importar MusicXML<input type="file" id="mxin" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml"></label></div>
  <p class="notes" id="mxmsg" style="margin-top:8px">El MusicXML puede venir de Moises, MuseScore, Guitar Pro o similares: se leen los acordes, el tempo y el compás.</p>
+ <details class="adv"><summary>Cifrado en texto (para pegar o escribir rápido)</summary>
+ <p class="notes"><b>|</b> separa compases, <b>.</b> suma un pulso al acorde anterior (<b>C . . G</b> = tres de C y uno de G), <b>%</b> repite el compás anterior y <b>[Estrofa]</b> marca una sección. También sirve en español: Do Lam Fa Sol.</p>
+ <textarea id="ptxt" spellcheck="false" autocapitalize="off" aria-label="Cifrado"></textarea>
+ <div class="erow"><button class="go" id="papply">Aplicar cifrado</button></div></details>
  <p class="lbl3">Notas de la canción</p>
  <textarea id="snotes" class="snotes" placeholder="Letra, arreglos, quién canta, en qué tono la hacemos…" aria-label="Notas"></textarea>
  <div class="erow"><button id="sexp">Exportar esta canción</button><button id="sexpall">Exportar todas</button><label class="up">Importar canciones<input type="file" id="simp" accept=".json,application/json"></label></div>
@@ -271,6 +291,7 @@ details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}de
  <p class="lbl3">Ejemplos (se agregan como canción nueva)</p>
  <div class="pre" id="pre"></div>
 </div></section>
+<div class="kbd" id="kbd" hidden></div>
 </div>
 
 <script>
@@ -539,8 +560,9 @@ const evAt=i=>{const[b,k]=P.ev[i];return B[b][k]};
 function degOf(c,t,mode){const rel=(c.r-t+12)%12,f=fam(c),e2=(mode==='M'?MAJ:MIN).filter(e=>e[0]===rel);if(!e2.length)return null;const fit=e2.find(e=>e[2]===f||(e[2]==='M'&&f==='D'));return fit?{rom:fit[1],fn:fit[3],fit:true}:{rom:e2[0][1],fn:e2[0][3],fit:false}}
 function analyze(){const L=P.L;let best={s:-1e9,t:0,mode:'M'};
  for(let t=0;t<12;t++)for(const mode of['M','m']){let s=0,vi=0;const sc=mode==='M'?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10,11];
-  L.forEach((c,i)=>{const d=degOf(c,t,mode);s+=d?(d.fit?1.5:1):-1;if(d&&Q[c.q].every(x=>sc.includes((c.r+x-t+120)%12)))s+=.5;const nx=L[i+1];if(d&&d.fit&&d.rom==='V'&&nx){const nd=degOf(nx,t,mode);if(nd&&nd.fit&&fam(nx)!=='D'&&/^(I|i)$/.test(nd.rom)&&vi<2){s+=2.5;vi++}}});
-  if(L.length){const f=degOf(L[0],t,mode),l=degOf(L[L.length-1],t,mode);if(f&&f.fit&&/^(I|i)$/.test(f.rom))s+=2.5;if(l&&l.fit&&/^(I|i)$/.test(l.rom))s+=1}
+  L.forEach((c,i)=>{const d=degOf(c,t,mode);s+=d?(d.fit?1.5:1):-1;if(d&&Q[c.q].every(x=>sc.includes((c.r+x-t+120)%12)))s+=.5;else if(mode==='M'&&d&&d.fit&&fam(c)==='D'&&(d.rom==='I'||d.rom==='IV'))s+=.6;const nx=L[i+1];if(d&&d.fit&&d.rom==='V'&&nx){const nd=degOf(nx,t,mode);if(nd&&nd.fit&&fam(nx)!=='D'&&/^(I|i)$/.test(nd.rom)&&vi<2){s+=2.5;vi++}}});
+  B.forEach(bar=>{const c0=bar[0]&&bar[0].c;if(!c0)return;const d=degOf(c0,t,mode);if(d&&d.fit&&/^(I|i)$/.test(d.rom))s+=.5});
+  if(L.length){const f=degOf(L[0],t,mode),l=degOf(L[L.length-1],t,mode);if(f&&f.fit&&/^(I|i)$/.test(f.rom))s+=2.5+(mode==='M'&&fam(L[0])==='D'?1:0);if(l&&l.fit&&/^(I|i)$/.test(l.rom))s+=1}
   if(s>best.s)best={s,t,mode}}
  {const H=S.song.keyHint;if(H&&L.length)best={s:best.s,t:H.t,mode:H.mode}}
  P.key=best;const {t,mode}=best;
@@ -704,16 +726,66 @@ const around=mid=>{const i=P.sel;return[P.L[i-1],...mid,P.L[i+1]].filter(Boolean
 
 function renderLib(){const ids=Object.keys(S.songs).sort((a,b)=>(S.songs[b].upd||0)-(S.songs[a].upd||0));
  $('slist').innerHTML=ids.map(id=>{const s=S.songs[id];return`<option value="${esc(id)}"${id===S.cur?' selected':''}>${esc(s.title||'Sin nombre')}${s.author?' — '+esc(s.author):''}</option>`}).join('')}
+// ===== escribir acordes con el teclado =====
+const E={on:false,b:0,j:0,bass:false,more:false};
+function chH(c,shp){const k=shp?shapeOf(c):c,nr=nm(k.r,k.f),root=nr[0],acc=nr.slice(1).replace('#','♯').replace('b','♭');
+ let q=k.q==='M'?'':k.q;q=q.replace(/^maj/,'Δ').replace(/^m7b5$/,'ø7').replace(/^dim7$/,'°7').replace(/^dim$/,'°').replace(/^aug$/,'+');
+ return`<span class="cr">${root}</span>${acc?`<span class="ca">${acc}</span>`:''}${q?`<sup class="cq">${esc(q)}</sup>`:''}${k.b!=null?`<span class="cbs">/${esc(nm(k.b,k.f).replace('#','♯').replace(/(.)b/,'$1♭'))}</span>`:''}${shp?`<span class="sh">${esc(cn(c))}</span>`:''}`}
+function evAtBeat(b,j){const bar=B[b];if(!bar)return null;let s=0;for(let k=0;k<bar.length;k++){if(j<s+bar[k].beats)return{e:bar[k],k,s,start:s===j};s+=bar[k].beats}return null}
+function placeAt(b,j,c){const x=evAtBeat(b,j);if(!x)return null;if(x.start){x.e.c=c;return x.e}const ne={c,beats:x.e.beats-(j-x.s)};x.e.beats=j-x.s;B[b].splice(x.k+1,0,ne);return ne}
+function ensureBar(b){while(B.length<=b){const last=B[B.length-1];const lc=last?last[last.length-1].c:{r:0,q:'M',b:null};B.push([{c:{...lc},beats:PPB()}])}}
+function moveCur(d){const n=PPB();let b=E.b,j=E.j+d;if(j>=n){b++;j=0}if(j<0){if(b>0){b--;j=n-1}else j=0}if(b>=B.length){pushHist();ensureBar(b);E.b=b;E.j=j;commit();return}E.b=b;E.j=j;const x=evAtBeat(b,j);if(x)P.sel=P.ix[b][x.k];renderSong()}
+function renderKb(){const el=$('kbd');el.hidden=!E.on;document.body.classList.toggle('editing',E.on);$('edit').textContent=E.on?'Terminar':'Escribir acordes';$('edhint').hidden=E.on;if(!E.on)return;
+ if(E.b>=B.length)E.b=Math.max(0,B.length-1);const n=PPB();if(E.j>=n)E.j=n-1;const x=evAtBeat(E.b,E.j),c=x&&x.start?x.e.c:null;
+ const {t,mode}=P.key;const D=mode==='M'?[[0,'M','maj7','I'],[2,'m','m7','ii'],[4,'m','m7','iii'],[5,'M','maj7','IV'],[7,'M','7','V'],[9,'m','m7','vi'],[11,'dim','m7b5','vii°']]:[[0,'m','m7','i'],[2,'dim','m7b5','ii°'],[3,'M','maj7','III'],[5,'m','m7','iv'],[7,'M','7','V'],[8,'M','maj7','VI'],[10,'M','7','VII']];
+ const QS=['M','m','7','maj7','m7','m7b5','dim7','sus4','6','9','add9'];
+ el.innerHTML=`<div class="wrap">
+ <div class="krow kinfo"><button data-k="prevb" aria-label="Compás anterior">«</button><button data-k="prev" aria-label="Pulso anterior">‹</button><span>Compás ${E.b+1} · pulso ${E.j+1}${E.bass?' · tocá la nota del bajo':''}</span><button data-k="next" aria-label="Pulso siguiente">›</button><button data-k="nextb" aria-label="Compás siguiente">»</button><button data-k="done" class="kdone">Listo</button></div>
+ <div class="krow kpal">${D.map(([d,q3,q7,rom])=>{const q=S.pal7?q7:q3,r=(t+d)%12;return`<button data-kp="${r}|${esc(q)}" aria-pressed="${!!c&&c.r===r&&c.q===q}">${esc(cn({r,q,b:null}))}<small>${rom}</small></button>`}).join('')}<button data-k="p7" aria-pressed="${!!S.pal7}">con 7ª</button></div>
+ <div class="krow kroots">${['C','D','E','F','G','A','B'].map(x=>`<button data-kr="${RT[x]}" aria-pressed="${!!c&&!E.bass&&c.r%12===RT[x]}">${x}</button>`).join('')}<button data-k="flat" aria-label="Bemol">♭</button><button data-k="sharp" aria-label="Sostenido">♯</button></div>
+ <div class="krow kq">${QS.map(q=>`<button data-kq="${esc(q)}" aria-pressed="${!!c&&c.q===q}">${q==='M'?'Mayor':esc(q)}</button>`).join('')}<button data-k="more" aria-pressed="${E.more}">Otro…</button></div>
+ ${E.more?`<div class="krow"><input id="kqo" class="inp" placeholder="7b9b13, 13#11, m11b13, 7alt…" autocapitalize="off" autocomplete="off" aria-label="Otro tipo de acorde"><button data-k="qo">Aplicar</button></div><p class="notes" id="kqmsg"></p>`:''}
+ <div class="krow kact"><button data-k="bass" aria-pressed="${E.bass}">/ Bajo</button><button data-k="del">Borrar</button><button data-k="dup">Repetir compás</button><button data-k="add">+ Compás</button><button data-k="undo"${hist.length?'':' disabled'}>Deshacer</button><button data-k="play">Oír</button></div></div>`}
+function setChord(fn,adv){pushHist();const x=evAtBeat(E.b,E.j);if(!x)return;const base=x.start?x.e.c:{...x.e.c};const nc=fn({...base});const e=placeAt(E.b,E.j,nc);P.selRef=e;
+ if(adv){const n=PPB();E.b++;E.j=0;ensureBar(E.b)}commit();playOne(nc)}
+$('edit').onclick=()=>{E.on=!E.on;if(E.on){stopAll();const x=P.ev[P.sel];E.b=x?x[0]:0;E.j=0;if(x){let s=0;for(let k=0;k<x[1];k++)s+=B[x[0]][k].beats;E.j=s}if(!B.length){B=[[{c:{r:0,q:'M',b:null},beats:PPB()}]];commit()}}E.more=false;E.bass=false;renderSong();if(E.on)$('chart').scrollIntoView({behavior:'smooth',block:'start'})};
+$('kbd').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(b.dataset.kp){const[r,q]=b.dataset.kp.split('|');return setChord(()=>({r:+r,q,b:null}),true)}
+ if(b.dataset.kr!=null){const r=+b.dataset.kr;if(E.bass){E.bass=false;return setChord(c=>({...c,b:r}))}return setChord(c=>({r,q:'M',b:null}))}
+ if(b.dataset.kq){const q=b.dataset.kq;return setChord(c=>({...c,q}))}
+ if(k==='flat'||k==='sharp'){const d=k==='flat'?-1:1;if(E.bass){return setChord(c=>({...c,b:c.b==null?null:(c.b+d+12)%12}))}return setChord(c=>({...c,r:(c.r+d+12)%12,f:k==='flat'}))}
+ if(k==='qo'){const v=($('kqo').value||'').trim();const q=v?(AL[v.replace(/[()\s,]/g,'')]??qGen(v)):null;if(!q){$('kqmsg').textContent='No entendí ese tipo de acorde.';return}E.more=false;return setChord(c=>({...c,q}))}
+ if(k==='more'){E.more=!E.more;renderKb();if(E.more)setTimeout(()=>{const i=$('kqo');if(i)i.focus()},50);return}
+ if(k==='p7'){S.pal7=!S.pal7;save();renderKb();return}
+ if(k==='bass'){E.bass=!E.bass;renderKb();return}
+ if(k==='next')return moveCur(1);if(k==='prev')return moveCur(-1);
+ if(k==='nextb'){E.j=0;return moveCur(PPB())}if(k==='prevb'){E.j=0;if(E.b>0)E.b--;const x=evAtBeat(E.b,0);if(x)P.sel=P.ix[E.b][0];return renderSong()}
+ if(k==='done'){E.on=false;return renderSong()}
+ if(k==='undo'){$('pundo').click();return}
+ if(k==='play'){const x=evAtBeat(E.b,E.j);if(x)playOne(x.e.c);return}
+ const bar=B[E.b];if(!bar)return;
+ if(k==='del'){const x=evAtBeat(E.b,E.j);if(!x)return;pushHist();
+  if(x.start&&x.k>0){bar[x.k-1].beats+=x.e.beats;bar.splice(x.k,1);P.selRef=bar[x.k-1]}
+  else if(x.start&&bar.length>1){bar[1].beats+=bar[0].beats;if(bar[0].lab)bar[1].lab=bar[0].lab;bar.splice(0,1);P.selRef=bar[0]}
+  else if(B.length>1){B.splice(E.b,1);E.b=Math.max(0,E.b-1);E.j=0}
+  else{hist.pop();return}
+  commit();return}
+ if(k==='dup'){pushHist();const nw=bar.map(x=>({c:{...x.c},beats:x.beats}));B.splice(E.b+1,0,nw);E.b++;E.j=0;P.selRef=nw[0];commit();return}
+ if(k==='add'){pushHist();const lc=bar[bar.length-1].c;const nw=[{c:{...lc},beats:PPB()}];B.splice(E.b+1,0,nw);E.b++;E.j=0;P.selRef=nw[0];commit();return}};
+$('kbd').addEventListener('keydown',e=>{if(e.target.id==='kqo'&&e.key==='Enter'){e.preventDefault();const b=$('kbd').querySelector('[data-k="qo"]');if(b)b.click()}});
+
 const shapeOf=c=>{const k=S.song.capo||0;return{...c,r:((c.r-k)%12+12)%12,b:c.b==null?null:((c.b-k)%12+12)%12}};
 function renderSong(){const {t,mode}=P.key,n=PPB(),capo=S.song.capo||0,shp=S.song.shapes&&capo;
  $('pkey').innerHTML=P.L.length?`Tonalidad probable: <b>${es(t)} ${mode==='M'?'mayor':'menor'}</b> · ${B.length} ${B.length===1?'compás':'compases'}${capo?` · capo ${capo}`:''}${P.bad.length?` · No entendí: ${P.bad.map(esc).join(', ')}`:''}`:'Escribí un cifrado abajo o elegí un ejemplo.';
  const [ra,rz]=range();
- $('chart').innerHTML=B.map((bar,b)=>{const lab=bar[0]&&bar[0].lab;return`<div class="cb${S.song.loop==='range'&&b>=ra&&b<=rz?' rng':''}${lab?' hs':''}" data-b="${b}"><span class="bn">${b+1}</span>${lab?`<span class="sec">${esc(lab)}</span>`:''}<div class="evs">${bar.map((e,k)=>{const i=P.ix[b][k];return`<button class="ev${bar.length>2?' sm':''}${i===P.sel?' sel':''}" data-i="${i}" style="flex-grow:${e.beats}">${shp?`${esc(cn(shapeOf(e.c)))}<small>${esc(cn(e.c))}</small>`:esc(cn(e.c))}</button>`}).join('')}</div><div class="dots">${'<i></i>'.repeat(n)}</div></div>`}).join('');
+ const barH=(bar,b)=>{const lab=bar[0]&&bar[0].lab,cur=E.on&&E.b===b;return`<div class="cb${b===0?' first':''}${b===B.length-1?' last':''}${S.song.loop==='range'&&b>=ra&&b<=rz?' rng':''}${lab?' hs':''}" data-b="${b}" style="--n:${n}">${b===0?`<span class="tsig">${S.song.ts.split('/').join('<br>')}</span>`:''}${lab?`<span class="sec">${esc(lab)}</span>`:''}<span class="bn">${b+1}</span><div class="evs">${bar.map((e,k)=>{const i=P.ix[b][k];return`<button class="ev${i===P.sel&&!E.on?' sel':''}" data-i="${i}" style="grid-column:span ${e.beats}">${chH(e.c,shp)}</button>`}).join('')}</div>${E.on?`<div class="bts">${'<i></i>'.repeat(n)}</div>`:''}${cur?`<span class="cur" style="left:calc(5px + (100% - 7px)*${E.j}/${n})"></span>`:''}</div>`};
+ let rowsH='',row=[];const flush=()=>{if(row.length)rowsH+=`<div class="crow">${row.join('')}</div>`;row=[]};B.forEach((bar,b)=>{if(bar[0]&&bar[0].lab&&row.length)flush();if(row.length===4)flush();row.push(barH(bar,b))});flush();
+ $('chart').innerHTML=rowsH||'<p class="notes">La canción está vacía: tocá Escribir acordes.</p>';
  $('bpmv').value=S.song.bpm;$('trv').textContent=S.song.tr?`${S.song.tr>0?'+':''}${S.song.tr} st`:'Tono original';
  const opt=Array.from({length:B.length},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
  $('rfrom').innerHTML=opt;$('rto').innerHTML=opt;$('rfrom').value=Math.min(S.song.from,B.length)||1;$('rto').value=Math.min(S.song.to,B.length)||B.length;$('rsel').hidden=S.song.loop!=='range';
  const sp=patById(S.song.strum);$('accinfo').textContent=S.song.acc==='strum'?`Patrón: ${sp?sp.name:'Pop / Folk universal'}${sp&&sp.ts!==S.song.ts?` (es de ${sp.ts}; la canción está en ${S.song.ts})`:''}. Cambialo más abajo, en Rasgueos.`:'';
- marks.forEach(f=>f());renderLib();renderEd();renderDiag();renderSug();renderStrum()}
+ marks.forEach(f=>f());renderLib();renderEd();renderDiag();renderSug();renderStrum();renderKb()}
 function renderEd(){const i=P.sel;if(i<0||!P.ev[i]){$('ced').innerHTML='<h2>Acorde</h2><p class="notes">Tocá un acorde del cifrado para editarlo.</p>';return}
  const[b,k]=P.ev[i],e=B[b][k],c=e.c,bar=B[b],nb=bar[k+1]||bar[k-1];
  const notes=[...new Set((Q[c.q]||Q.M).map(x=>es(c.r+x)))].join(' · '),rn=P.flat?FL:SH;
@@ -756,7 +828,9 @@ function applySug(s){pushHist();const i=P.sel,[b,k]=P.ev[i],e=B[b][k],n=PPB(),L=
   if(!done){B.splice(b+1,0,[]);ins(b+1,0,n)}}
  commit()}
 
-$('chart').onclick=e=>{const b=e.target.closest('.ev');if(!b)return;P.sel=+b.dataset.i;Pb.pos=-1;renderSong();playOne(P.L[P.sel])};
+$('chart').onclick=e=>{const bar=e.target.closest('.cb');if(!bar)return;const b=+bar.dataset.b;
+ if(E.on){const ev=bar.querySelector('.evs').getBoundingClientRect(),n=PPB();E.b=b;E.j=Math.max(0,Math.min(n-1,Math.floor((e.clientX-ev.left)/ev.width*n)));E.bass=false;const x=evAtBeat(b,E.j);if(x)P.sel=P.ix[b][x.k];renderSong();return}
+ const t=e.target.closest('.ev');if(!t)return;P.sel=+t.dataset.i;Pb.pos=-1;renderSong();playOne(P.L[P.sel])};
 let CLIP=null;
 $('ced').onclick=ev=>{const btn=ev.target.closest('button');if(!btn||P.sel<0||!P.ev[P.sel])return;const[b,k]=P.ev[P.sel],e=B[b][k],n=PPB(),bar=B[b];
  if(btn.dataset.pj!=null){const j=+btn.dataset.pj;let s=0,kk=0;for(;kk<bar.length;kk++){if(j<s+bar[kk].beats)break;s+=bar[kk].beats}const x=bar[kk];if(!x)return;
