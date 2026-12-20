@@ -79,6 +79,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tools button:disabled,.play:disabled{opacity:.35;cursor:default}
 .hf{width:100%;margin-top:10px;background:transparent;border:2px solid var(--bink);color:var(--bink);font-size:17px;font-weight:600;min-height:52px}
 .hf.on{background:var(--bink);color:var(--band)}
+#tbox{margin-top:12px}#tbox audio{width:100%;margin:6px 0}.trkmsg{font-size:15px;color:var(--bmut);margin:6px 0}
+.tlist{margin:8px 0 0;padding-left:28px;font-size:16px;columns:2;column-gap:20px}.tlist li{margin:2px 0;break-inside:avoid}.tlist li.no{color:var(--bmut)}
 </style>
 <section class="stage dark"><div class="wrap">
  <div class="top"><h1>Oído: acordes</h1><div class="streak">Racha <b id="st">0</b> · récord <b id="best">0</b></div></div>
@@ -87,6 +89,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <button class="play" id="play">Escuchar</button>
  <div class="tools"><button id="rep" disabled>Repetir</button><button id="arp" disabled>Arpegiar</button><button id="cmp" disabled>Comparar</button></div>
  <button class="hf" id="hf">Manos libres: tocá y escuchá la respuesta</button>
+ <button class="hf" id="tbuild">Pista para usar con el celular bloqueado</button>
+ <div id="tbox" hidden><p class="trkmsg" id="tmsg"></p><audio id="taudio" controls playsinline preload="auto"></audio><p class="trkmsg" id="tleg"></p><ol class="tlist" id="tlist"></ol></div>
 </div></section>
 
 <style>
@@ -133,6 +137,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="seg" id="think" role="group" aria-label="Tiempo para pensar"><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="8">8 s</button></div>
  <div class="seg"><button id="tv">Probar la voz</button></div>
  <p class="sub" id="tvm" style="margin:6px 0 0"></p>
+ <p class="sub" style="margin:16px 0 4px">Acordes por pista (para el celular bloqueado)</p>
+ <div class="seg" id="tn" role="group" aria-label="Acordes por pista"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div>
  <label class="opt"><input type="checkbox" id="sayRoot"><span>Decir también la nota<br><small>"Re menor" en vez de solo "menor"</small></span></label>
  <p class="note">El sonido es sintetizado en el teléfono, no es un piano grabado. En manos libres dejá la pantalla prendida: si se bloquea, el teléfono corta el sonido. Si la voz no sale: en iPhone revisá que el modo silencio esté apagado y que en Ajustes › Accesibilidad › Contenido leído haya una voz en español; en Android, que esté instalado "Servicios de voz de Google" con español.</p>
 </div></section>
@@ -393,6 +399,36 @@ async function runHF(){const id=++hfId;let k=0;setHF(true);
   await sleep(2600)}}
 function stopHF(){hfId++;clearTimeout(hfT);try{speechSynthesis.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;cur=null;answered=false;setHF(false);$('play').disabled=false;$('play').textContent='Escuchar';$('msg').innerHTML='Manos libres en pausa.<small>Tocá Escuchar para seguir a mano, o Manos libres para retomar.</small>';renderGrid();tools()}
 $('hf').onclick=()=>{if($('hf').classList.contains('on'))return stopHF();if(active().length<2){$('msg').innerHTML='Elegí al menos dos tipos de acorde abajo.';return}ctx();say('Empezamos');runHF()};
+// ===== pista para el celular bloqueado =====
+if(!S.tn)S.tn=20;
+function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),dv=new DataView(ab),w=(o,x)=>{for(let i=0;i<x.length;i++)dv.setUint8(o+i,x.charCodeAt(i))};
+ w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+ let pk=0;for(let i=0;i<n;i++){const a=ch[i]<0?-ch[i]:ch[i];if(a>pk)pk=a}const g=pk>0?.9/pk:1;for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,ch[i]*g))*32767,true);return new Blob([ab],{type:'audio/wav'})}
+const TCODE=Object.keys(T);
+async function buildTrack(N){if(active().length<2)throw Error('elegí al menos dos tipos de acorde abajo');await ensure(S.snd);mk();useSnd(S.snd);
+ const sr=22050,dur=S.dur,think=S.think,ans=1.6+.22*TCODE.length,per=dur+think+ans,len=Math.ceil((per*N+1.5)*sr);
+ const off=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,len,sr),realAc=ac,realMaster=master,m=off.createGain();m.gain.value=.8;
+ const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=SNDV==='piano'?3200:14000;m.connect(lp);lp.connect(off.destination);
+ const items=[];ac=off;master=m;
+ try{let t=1;for(let k=0;k<N;k++){newChord();const it={...cur,t};items.push(it);const v=.32/Math.sqrt(it.notes.length);
+   if(S.mode!=='block')it.notes.forEach((n,i)=>tone(n,t+i*.5,S.mode==='arp'?dur*.6:1.6,v*1.3));
+   const tb=S.mode==='block'?t:t+it.notes.length*.5+.2;if(S.mode!=='arp')it.notes.forEach((n,i)=>tone(n,tb+(SNDV==='piano'?0:i*.022),Math.max(1,dur-(tb-t)),v));
+   const ta=t+dur+think;it.notes.forEach((n,i)=>tone(n,ta+i*.17,1.1,v*1.1));const code=TCODE.indexOf(it.type)+1;for(let c=0;c<code;c++)click(ta+.95+c*.22,2,m);
+   it.ans=ta;t+=per}}
+ finally{ac=realAc;master=realMaster;cur=null;answered=false;picked=null;light([],false);renderGrid();tools()}
+ const buf=off.startRendering.length?await new Promise(r=>{off.oncomplete=e=>r(e.renderedBuffer);off.startRendering()}):await off.startRendering();return{blob:wavBlob(buf),items}}
+let TURL=null,TITEMS=[];
+const tleg=()=>'Respuesta: el acorde se repite en arpegio y después suenan toques: '+TCODE.map((k,i)=>S.on[k]?`${i+1} = ${T[k].n}`:null).filter(Boolean).join(' · ')+'.';
+function tRender(t){$('tlist').innerHTML=TITEMS.map((it,i)=>t>=it.ans?`<li>${NAMES[it.root%12]} ${T[it.type].n.toLowerCase()} (${LET[it.root%12]}${T[it.type].sym})</li>`:`<li class="no">¿…?</li>`).join('')}
+$('tbuild').onclick=async()=>{const b=$('tbuild');if(b.disabled)return;if($('hf').classList.contains('on'))stopHF();b.disabled=true;b.textContent='Preparando la pista…';$('tbox').hidden=false;$('tmsg').textContent='Armando el audio, tarda unos segundos…';
+ try{ctx();const r=await buildTrack(S.tn);if(TURL)URL.revokeObjectURL(TURL);TURL=URL.createObjectURL(r.blob);TITEMS=r.items;const a=$('taudio');a.src=TURL;
+  const mins=Math.round(a.duration||0);$('tmsg').textContent=`Pista lista: ${S.tn} acordes. Dale play y bloqueá el celular cuando quieras.`;$('tleg').textContent=tleg();tRender(0);
+  try{if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:`Manos libres · ${S.tn} acordes`,artist:'CRO-Train',artwork:[{src:'icon.png',sizes:'1024x1024',type:'image/png'}]})}catch(e){}
+  try{await a.play()}catch(e){$('tmsg').textContent+=' Tocá ▶ en el reproductor.'}}
+ catch(err){$('tmsg').textContent='No pude armar la pista: '+err.message}
+ b.disabled=false;b.textContent='Pista para usar con el celular bloqueado'};
+$('taudio').addEventListener('timeupdate',e=>tRender(e.target.currentTime));
+$('taudio').addEventListener('ended',()=>{tRender(1e9);$('tmsg').textContent='Terminó la pista. Tocá el botón para armar otra con acordes nuevos.'});
 $('tv').onclick=()=>{say('Re menor');$('tvm').textContent=canSpeak?'¿Escuchaste "Re menor"? Si no, mirá la nota de abajo.':'Este navegador no deja que la app hable. Probá abrir el link en Chrome o Safari.'};
 
 // ajustes del entrenador
@@ -402,7 +438,7 @@ $('inv').checked=S.inv;$('inv').onchange=e=>{S.inv=e.target.checked;save()};
 const segBind=(id,get,set,attr='v')=>{const g=$(id),mark=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr])===String(get())));g.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset[attr]);save();mark()};mark();return mark};
 segBind('mode',()=>S.mode,v=>S.mode=v,'m');
 segBind('dur',()=>S.dur,v=>S.dur=+v);
-segBind('think',()=>S.think,v=>S.think=+v);
+segBind('think',()=>S.think,v=>S.think=+v);segBind('tn',()=>S.tn,v=>S.tn=+v);
 $('sayRoot').checked=S.sayRoot;$('sayRoot').onchange=e=>{S.sayRoot=e.target.checked;save()};
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 $('reset').onclick=()=>{S.st={};S.streak=0;S.best=0;save();renderStats()};
